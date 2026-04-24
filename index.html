@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Law 25 — PrivAssistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: #000319; background: #fff; }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ─── Tokens ───────────────────────────────────────── */
+    :root {
+      --green: #008b00;
+      --gold:  #d78c00;
+      --black: #000319;
+      --light: #f1f6f7;
+      --stroke: #dfe5ed;
+      --shadow-field: 0 3px 0 #e9e9e9;
+      --px-desk: 120px;
+      --px-mob:  16px;
+      --py-section: 96px;
+    }
+
+    /* ─── Utilities ────────────────────────────────────── */
+    .text-green   { color: var(--green); }
+    .text-gold    { color: var(--gold);  }
+    .text-muted   { color: rgba(0,3,24,.5); }
+    .text-white   { color: #fff; }
+
+    .font-manrope  { font-family: 'Manrope', sans-serif; }
+    .font-inter    { font-family: 'Inter',   sans-serif; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+
+    .btn-green {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--green); color: #fff;
+      font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500;
+      padding: 16px 24px; border-radius: 74px; border: none; cursor: pointer;
+      transition: background .2s; white-space: nowrap;
+    }
+    .btn-green:hover { background: #006d00; }
+
+    .btn-white-green {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #fff; color: var(--green);
+      font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500;
+      padding: 16px 24px; border-radius: 74px; border: none; cursor: pointer;
+      transition: opacity .2s; white-space: nowrap;
+    }
+    .btn-white-green:hover { opacity: .85; }
+
+    .text-gradient-green {
+      background: linear-gradient(to right, #008b00, #aee166);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── Form ─────────────────────────────────────────── */
+    .form-label { display: block; font-size: 14px; color: var(--black); margin-bottom: 8px; }
+    .form-input {
+      width: 100%; background: #fff;
+      border: 1px solid var(--stroke); border-radius: 8px;
+      padding: 16px 12px; font-size: 14px; font-family: 'Inter', sans-serif;
+      color: var(--black); box-shadow: var(--shadow-field); outline: none; display: block;
+    }
+    .form-input::placeholder { color: rgba(0,3,25,.4); }
+    .form-input:focus { border-color: var(--green); }
+    textarea.form-input { resize: none; height: 103px; }
+    select.form-input { -webkit-appearance: none; appearance: none; }
+
+    /* ─── Accordion ────────────────────────────────────── */
+    details summary { list-style: none; cursor: pointer; user-select: none; }
+    details summary::-webkit-details-marker { display: none; }
+    .acc-arrow { transition: transform .2s; transform: rotate(90deg); }
+    details[open] summary .acc-arrow { transform: rotate(-90deg); }
+
+    /* ─── Feature card ─────────────────────────────────── */
+    .feature-card {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-radius: 30px 4px 30px 4px;
+    }
+
+    /* ─── Footer ───────────────────────────────────────── */
+    .footer-gradient {
+      background: linear-gradient(171.3deg, #285dba 21.5%, #122a54 116.4%);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════════════════ */
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: #fff; border-bottom: 1px solid var(--stroke);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px max(40px, calc((100% - 1280px) / 2));
+    }
+    .header-logo { height: 33px; width: 239px; object-fit: contain; }
+
+    .header-nav { display: flex; gap: 32px; align-items: center; }
+    .header-nav a,
+    .header-nav .nav-item { font-size: 16px; color: var(--black); cursor: pointer; }
+    .nav-item { display: flex; gap: 8px; align-items: center; }
+    .nav-chevron { width: 10px; height: 5px; }
+
+    .header-actions { display: flex; gap: 24px; align-items: center; }
+    .header-lang { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 16px; color: var(--black); }
+
+    /* hamburger – hidden on desktop */
+    .hamburger-btn { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+
+    /* mobile nav drawer */
+    .mobile-nav {
+      display: none; flex-direction: column; gap: 0;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #fff; border-bottom: 1px solid var(--stroke);
+      padding: 8px 0; z-index: 100;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      padding: 14px var(--px-mob); font-size: 16px; color: var(--black);
+      border-bottom: 1px solid var(--stroke);
+    }
+    .mobile-nav .mobile-nav-cta {
+      padding: 16px var(--px-mob);
+      display: flex; gap: 12px; align-items: center;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════════ */
+    .hero {
+      background: #fff; position: relative; overflow: hidden;
+      display: flex; gap: 45px; align-items: flex-start; justify-content: center;
+      padding: 188px max(40px, calc((100% - 1280px) / 2)) 96px;
+    }
+    .hero-deco {
+      position: absolute; top: 0; right: 0; width: 188px; pointer-events: none;
+    }
+    .hero-left {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 32px;
+    }
+    .hero-heading {
+      font-family: 'Manrope', sans-serif; font-weight: 500;
+      font-size: 64px; letter-spacing: -3.2px; line-height: 1.15;
+    }
+    .hero-sub { font-size: 20px; line-height: 1.4; }
+
+    .hero-form-card {
+      background: var(--light); display: flex; flex-direction: column; gap: 24px;
+      align-items: center; padding: 24px; border-radius: 12px;
+      flex-shrink: 0; width: min(547px, 100%);
+    }
+    .hero-form-title {
+      font-family: 'Manrope', sans-serif; font-weight: 500;
+      font-size: 32px; color: var(--black); letter-spacing: -1.6px; white-space: nowrap;
+    }
+    .form-row { display: flex; gap: 12px; width: 100%; }
+    .form-row > div { flex: 1; }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+    /* ══════════════════════════════════════════════════════
+       CONTENT SECTIONS (shared)
+    ══════════════════════════════════════════════════════ */
+    .section {
+      display: flex; flex-direction: column; gap: 48px;
+      align-items: center; justify-content: center;
+      padding: var(--py-section) max(40px, calc((100% - 1280px) / 2));
+    }
+    .section-light { background: var(--light); }
+    .section-white { background: #fff; }
+    .section-green { background: var(--green); overflow: hidden; position: relative; }
+
+    .section-header {
+      display: flex; flex-direction: column; gap: 24px;
+      align-items: center; text-align: center; width: min(586px, 100%);
+    }
+    .section-title {
+      font-family: 'Manrope', sans-serif; font-weight: 500;
+      font-size: 48px; letter-spacing: -2.4px; line-height: 1.2; color: var(--black);
+    }
+    .section-desc { font-size: 16px; line-height: 1.4; }
+
+    /* feature row: text + image side by side */
+    .feature-row {
+      display: flex; gap: 24px; align-items: center;
+      width: 100%; border-radius: 12px;
+    }
+    .feature-text { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; width: 400px; }
+    .feature-title {
+      font-family: 'Manrope', sans-serif; font-weight: 600;
+      font-size: 32px; color: var(--gold); letter-spacing: -1.6px; line-height: 1.2;
+    }
+    .feature-body { font-size: 16px; line-height: 1.4; color: rgba(0,3,24,.5); }
+    .feature-img { flex: 1; min-width: 0; aspect-ratio: 1002/698; }
+    .feature-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ══════════════════════════════════════════════════════
+       LAW 25 EXPLAINER
+    ══════════════════════════════════════════════════════ */
+    .law25-layout {
+      display: flex; gap: 24px; align-items: flex-start;
+      width: 100%; border-radius: 12px;
+    }
+    .law25-left {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px;
+    }
+    .law25-mobile-imgs {
+      display: none; flex-direction: column; gap: 16px; width: 100%;
+    }
+    .law25-mobile-imgs img { width: 100%; border-radius: 7px; }
+    .law25-heading { font-size: 24px; font-family: 'Manrope',sans-serif; font-weight: 600; letter-spacing: -1.2px; line-height: 1.4; }
+    .accordion-wrap {
+      background: var(--light); border: 1px solid var(--stroke);
+      display: flex; flex-direction: column;
+      padding: 12px 24px; border-radius: 12px; width: 100%;
+    }
+    .acc-item { border-bottom: 1px solid var(--stroke); width: 100%; }
+    .acc-item:last-child { border-bottom: none; }
+    .acc-summary {
+      display: flex; gap: 10px; align-items: center;
+      padding: 12px 0;
+    }
+    .acc-summary.acc-expanded { align-items: flex-start; }
+    .acc-icon { width: 22px; height: 21px; flex-shrink: 0; margin-top: 2px; }
+    .acc-icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
+    .acc-label {
+      flex: 1; font-weight: 600; font-size: 16px;
+      color: var(--black); line-height: 1.4;
+    }
+    .acc-arrow-wrap { display: flex; width: 24px; height: 12px; align-items: center; justify-content: center; flex-shrink: 0; }
+    .acc-arrow { width: 12px; height: 24px; transition: transform .2s; transform: rotate(90deg); }
+    details[open] summary .acc-arrow { transform: rotate(-90deg); }
+    .acc-body { padding: 0 0 12px 32px; }
+    .acc-body ul { padding-left: 20px; font-size: 16px; color: rgba(0,3,24,.5); line-height: 1.4; }
+    .acc-body li { margin-bottom: 12px; }
+    .acc-body li:last-child { margin-bottom: 0; }
+
+    /* image collage — CSS-scaled from original 717×780 dimensions */
+    .law25-collage {
+      position: relative; flex-shrink: 0;
+      width: 500px; height: 545px; /* 717×780 scaled by 0.698 */
+      overflow: hidden;
+    }
+    .law25-collage-inner {
+      position: absolute; top: 0; left: 0;
+      width: 717px; height: 780px;
+      transform: scale(0.698);
+      transform-origin: top left;
+    }
+    .collage-img {
+      position: absolute; border-radius: 7px; overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+    .collage-img img { width: 100%; display: block; border-radius: 7px; }
+    .collage-label {
+      position: absolute; font-weight: 600; font-size: 16px;
+      color: var(--black); line-height: 1.4;
+    }
+    .collage-arrow { position: absolute; pointer-events: none; }
+
+    /* ══════════════════════════════════════════════════════
+       FEATURES SECTION (green bg)
+    ══════════════════════════════════════════════════════ */
+    .features-title {
+      font-family: 'Manrope', sans-serif; font-weight: 500;
+      font-size: 56px; letter-spacing: -2.8px; line-height: 1.2;
+      color: #fff; text-align: center; width: min(654px, 100%);
+    }
+    .features-grid { display: flex; gap: 32px; align-items: flex-start; width: 100%; }
+    .feature-card {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
+      align-items: flex-start; padding: 24px;
+    }
+    .feature-card-icon { width: 72px; height: 72px; flex-shrink: 0; margin-bottom: 12px; }
+    .feature-card-title {
+      font-family: 'Manrope', sans-serif; font-weight: 600;
+      font-size: 24px; color: #fff; letter-spacing: -1.2px; line-height: 1.4; margin-bottom: 8px;
+    }
+    .feature-card-body { font-size: 16px; color: #fff; opacity: .6; line-height: 1.2; }
+
+    /* ══════════════════════════════════════════════════════
+       STATS SECTION
+    ══════════════════════════════════════════════════════ */
+    .stats-outer { background: #e8ffee; padding: 16px; border-radius: 12px; width: 100%; }
+    .stats-inner {
+      background: #fff; border: 1px solid #e7e7e7;
+      display: flex; gap: 48px; align-items: center;
+      padding: 48px 24px; border-radius: 12px;
+      box-shadow: 0 5px 15.4px 0 rgba(26,102,35,.1); width: 100%;
+    }
+    .stat-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .stat-num {
+      font-family: 'Manrope', sans-serif; font-weight: 500;
+      font-size: 56px; letter-spacing: -2.8px; line-height: 1.2;
+    }
+    .stat-title { font-family: 'Manrope', sans-serif; font-weight: 600; font-size: 17px; letter-spacing: -.85px; color: #000318; }
+    .stat-desc { font-size: 16px; color: var(--black); opacity: .5; }
+    .stat-divider { width: 1px; height: 120px; background: var(--stroke); flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════════════ */
+    .footer {
+      display: flex; flex-direction: column; gap: 48px;
+      align-items: flex-start; overflow: hidden; position: relative;
+      padding: 96px max(40px, calc((100% - 1280px) / 2));
+    }
+    .footer-top {
+      border-bottom: 1px solid rgba(255,255,255,.2);
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding-bottom: 48px; width: 100%;
+    }
+    .footer-brand { display: flex; flex-direction: column; gap: 24px; width: 373px; }
+    .footer-brand-logo { width: 80px; height: 92px; object-fit: contain; }
+    .footer-brand-desc { font-size: 16px; color: #fff; opacity: .7; line-height: 1.3; }
+    .footer-links { display: flex; gap: 48px; align-items: flex-start; }
+    .footer-col { display: flex; flex-direction: column; gap: 16px; }
+    .footer-col-title { font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 16px; color: #fff; line-height: 1.2; }
+    .footer-col a { font-size: 16px; color: #fff; opacity: .7; line-height: 1.2; }
+    .footer-socials { display: flex; gap: 24px; align-items: flex-start; }
+    .social-icon { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+    .social-yt {
+      width: 48px; height: 48px; background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2); border-radius: 100px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+    }
+    .social-yt img { width: 22px; height: 22px; object-fit: contain; }
+    .footer-bottom {
+      display: flex; align-items: flex-start; justify-content: space-between; width: 100%;
+    }
+    .footer-copy { font-size: 16px; color: #fff; opacity: .7; white-space: nowrap; }
+    .footer-legal { display: flex; gap: 24px; align-items: center; }
+    .footer-legal a { font-size: 16px; color: #fff; opacity: .7; white-space: nowrap; }
+    .footer-glow {
+      position: absolute; bottom: 340px; left: 10px; width: 297px; opacity: .3; pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MOBILE RESPONSIVE  ≤ 768px
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+
+      /* Header */
+      .header { padding: 0 var(--px-mob); height: 80px; position: relative; }
+      .header-logo { height: 23px; width: 169px; }
+      .header-nav { display: none; }
+      .header-actions > .btn-green { display: none; }
+      .header-lang { display: none; }
+      .hamburger-btn { display: flex; align-items: center; justify-content: center; }
+
+      /* Hero */
+      .hero {
+        flex-direction: column; gap: 45px;
+        padding: 115px var(--px-mob) 27px;
+      }
+      .hero-deco { width: 134px; }
+      .hero-heading { font-size: 48px; letter-spacing: -2.4px; }
+      .hero-sub { font-size: 16px; }
+      .hero-form-card { width: 100%; }
+      .hero-form-title { font-size: 24px; letter-spacing: -1.2px; white-space: normal; }
+
+      /* Sections */
+      .section { padding: var(--py-section) var(--px-mob); }
+      .section-header { width: 100%; }
+      .section-title { font-size: 40px; letter-spacing: -2px; }
+
+      /* Feature rows → stacked */
+      .feature-row { flex-direction: column; gap: 24px; }
+      .feature-row.reverse { flex-direction: column; }
+      .feature-text { width: 100%; }
+      .feature-img { width: 100%; }
+
+      /* Law 25 explainer */
+      .law25-layout { flex-direction: column; }
+      .law25-collage { display: none; }
+      .law25-mobile-imgs { display: flex; }
+
+      /* Features section */
+      .features-title { width: 100%; font-size: 40px; letter-spacing: -2px; }
+      .features-grid { flex-direction: column; gap: 32px; }
+      .feature-card { min-height: auto; width: 100%; }
+
+      /* Stats */
+      .stats-inner { flex-direction: column; gap: 48px; align-items: flex-start; padding: 48px 24px; }
+      .stat-divider { display: none; }
+
+      /* Footer */
+      .footer { padding: 48px var(--px-mob); }
+      .footer-top { flex-direction: column; gap: 48px; }
+      .footer-brand { width: 100%; }
+      .footer-links { flex-wrap: wrap; gap: 24px; }
+      .footer-bottom { flex-direction: column; gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════ -->
+  <header class="header" id="header">
+    <!-- Desktop logo -->
+    <img src="https://www.figma.com/api/mcp/asset/10ff4ad9-4bd0-4292-8e17-d0533efbe87c"
+         alt="PrivAssistant" class="header-logo" id="header-logo">
+
+    <!-- Desktop nav -->
+    <nav class="header-nav">
+      <a href="#">Home</a>
+      <div class="nav-item">
+        <span>Products</span>
+        <img src="https://www.figma.com/api/mcp/asset/7fb54fe0-23ae-40fe-9e40-cdcf2665e03c" alt="" class="nav-chevron">
+      </div>
+      <div class="nav-item">
+        <span>Company</span>
+        <img src="https://www.figma.com/api/mcp/asset/7fb54fe0-23ae-40fe-9e40-cdcf2665e03c" alt="" class="nav-chevron">
+      </div>
+      <a href="#">Pricing</a>
+      <a href="#">Login</a>
+    </nav>
+
+    <!-- Desktop actions -->
+    <div class="header-actions">
+      <button class="btn-green">Request a Demo</button>
+      <div class="header-lang">
+        <span>EN</span>
+        <img src="https://www.figma.com/api/mcp/asset/7fb54fe0-23ae-40fe-9e40-cdcf2665e03c" alt="" class="nav-chevron">
+      </div>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button class="hamburger-btn" id="hamburger-btn" aria-label="Open menu">
+      <img src="https://www.figma.com/api/mcp/asset/f4ac2573-cd86-4531-b14b-590207c96bb7"
+           alt="Menu" style="width:24px;height:24px;">
+    </button>
+  </header>
+
+  <!-- Mobile nav drawer -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="#">Home</a>
+    <a href="#">Products</a>
+    <a href="#">Company</a>
+    <a href="#">Pricing</a>
+    <a href="#">Login</a>
+    <div class="mobile-nav-cta">
+      <button class="btn-green" style="width:100%;">Request a Demo</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════════════ -->
+  <section class="hero">
+    <img src="https://www.figma.com/api/mcp/asset/befb4cab-bf09-426e-8dc2-0e1542997ebb"
+         alt="" class="hero-deco">
+
+    <!-- Left -->
+    <div class="hero-left">
+      <div style="display:flex;flex-direction:column;gap:24px;">
+        <h1 class="hero-heading" style="color:var(--black);">
+          Automate Quebec's Law 25 and
+          <span class="font-playfair" style="font-style:italic;color:var(--gold);"> improve&nbsp; compliance </span>
+        </h1>
+        <p class="hero-sub font-inter" style="color:var(--black);">
+          Law 25 grants new data protection rights to individuals residing in Quebec, along with increased obligations for the public and private organizations that handle their personal information
+        </p>
+      </div>
+      <div style="width:100%;aspect-ratio:796/565;">
+        <img src="https://www.figma.com/api/mcp/asset/c1bfe4a8-ad3b-4113-874a-8b650fa51c12"
+             alt="Law 25 Dashboard" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
+      </div>
+    </div>
+
+    <!-- Right: form -->
+    <div class="hero-form-card">
+      <h2 class="hero-form-title">Request a demo to get started</h2>
+
+      <form class="form-grid" onsubmit="return false;">
+        <div class="form-row">
+          <div>
+            <label class="form-label">First name</label>
+            <input type="text" placeholder="First name" class="form-input">
+          </div>
+          <div>
+            <label class="form-label">Last Name</label>
+            <input type="text" placeholder="Last name" class="form-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label">Company name</label>
+            <input type="text" placeholder="Company name" class="form-input">
+          </div>
+          <div>
+            <label class="form-label">Number of Employees</label>
+            <input type="text" placeholder="e.g. 50" class="form-input">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Country</label>
+          <div style="position:relative;">
+            <select class="form-input" style="padding-right:40px;">
+              <option value="" disabled selected>Select Country</option>
+              <option>Canada</option>
+              <option>United States</option>
+              <option>France</option>
+              <option>Germany</option>
+              <option>United Kingdom</option>
+            </select>
+            <img src="https://www.figma.com/api/mcp/asset/a5ef2c63-eb91-4414-8a76-f109250dea03"
+                 alt="" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;pointer-events:none;">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Email</label>
+          <input type="email" placeholder="your@email.com" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Subject</label>
+          <input type="text" placeholder="Subject" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Message</label>
+          <div style="position:relative;">
+            <textarea placeholder="Your message..." class="form-input"></textarea>
+            <img src="https://www.figma.com/api/mcp/asset/1f238ff0-5590-4fce-8c41-6992d4caeb50"
+                 alt="" style="position:absolute;bottom:12px;right:12px;width:12px;height:12px;pointer-events:none;">
+          </div>
+        </div>
+      </form>
+
+      <img src="https://www.figma.com/api/mcp/asset/bcfd1c3c-f3c3-42e8-95b3-ae48c8e28d3e"
+           alt="reCAPTCHA" style="width:282px;height:72px;object-fit:contain;max-width:100%;">
+
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;">
+        <div style="display:flex;gap:8px;align-items:center;width:100%;">
+          <img src="https://www.figma.com/api/mcp/asset/108a2332-6e3f-4a8b-ac13-6d9baf0ac2b3"
+               alt="" style="width:24px;height:24px;flex-shrink:0;">
+          <p style="font-size:13px;color:black;opacity:.4;flex:1;">By submitting, I agree and accept the terms and conditions</p>
+        </div>
+        <button class="btn-green" style="width:100%;">Request a Demo</button>
+        <p style="font-size:16px;color:black;">
+          You already have an account? <a href="#" style="color:var(--green);text-decoration:underline;">Login</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SMART QUESTIONNAIRES
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-light">
+    <div class="section-header">
+      <h2 class="section-title">
+        Assess Your Compliance in
+        <span class="text-green"> Just a Few Clicks</span>
+      </h2>
+      <p class="section-desc" style="color:#000318;">
+        With our AI-powered smart questionnaires, quickly identify risks and gaps in data protection.
+      </p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-text">
+        <h3 class="feature-title">Smart Questionnaires</h3>
+        <p class="feature-body">
+          Our AI-powered tool, <span class="text-green">PrivAssistant</span>, makes it easy to complete questionnaires designed to assess your organization's data privacy status, helping you move toward compliance with Law 25
+        </p>
+      </div>
+      <div class="feature-img">
+        <img src="https://www.figma.com/api/mcp/asset/6540e0f3-551a-45e6-ad62-aa00d60b72b5"
+             alt="Smart Questionnaire Interface">
+      </div>
+    </div>
+    <button class="btn-green">Request a Demo</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       DASHBOARD
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-white">
+    <div class="section-header">
+      <h2 class="section-title">
+        Manage Your Compliance with
+        <span class="text-green"> Ease.</span>
+      </h2>
+      <p class="section-desc" style="color:#000319;">
+        Thanks to our intuitive and centralized dashboard, maintain a clear overview of your obligations under LAW 25
+      </p>
+    </div>
+    <div class="feature-row reverse">
+      <div class="feature-img">
+        <img src="https://www.figma.com/api/mcp/asset/2e505a88-c6fd-4433-a5a9-03ab642eefa9"
+             alt="Compliance Dashboard">
+      </div>
+      <div class="feature-text">
+        <h3 class="feature-title">Dashboard</h3>
+        <p class="feature-body">
+          With our user-friendly, centralized dashboard, track your progress in real time and manage your organization's compliance with LAW 25's all from one place.
+        </p>
+      </div>
+    </div>
+    <button class="btn-green">Request a Demo</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       INCIDENT REGISTER
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-light">
+    <div class="section-header">
+      <h2 class="section-title">
+        Register Incidences in
+        <span class="text-green"> Just a Few Steps</span>
+      </h2>
+      <p class="section-desc" style="color:#000318;">
+        With our simple easy to understand steps, register your incidents in just a few steps.
+      </p>
+    </div>
+    <div class="feature-row">
+      <div class="feature-text">
+        <h3 class="feature-title">Incident Register</h3>
+        <p class="feature-body">
+          Our AI-powered tool, <span class="text-green">PrivAssistant</span>, makes it easy to complete questionnaires designed to assess your organization's data privacy status, helping you move toward compliance with Law 25
+        </p>
+      </div>
+      <div class="feature-img">
+        <img src="https://www.figma.com/api/mcp/asset/3dc711d5-4324-452d-88d1-7b153463cce3"
+             alt="Incident Register Interface">
+      </div>
+    </div>
+    <button class="btn-green">Request a Demo</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       WHAT IS LAW 25?
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-white" style="border-bottom:1px solid rgba(0,0,0,.05);">
+    <div class="section-header" style="width:586px;max-width:100%;">
+      <h2 class="section-title">What is Quebec's Law 25?</h2>
+    </div>
+
+    <div class="law25-layout">
+      <!-- Left: text + accordion -->
+      <div class="law25-left">
+        <p style="font-size:16px;line-height:1.4;color:rgba(0,3,24,.5);">
+          Quebec's Law 25 (formerly Bill 64) is a major reform of Quebec's private-sector privacy law (Act Respecting the Protection of Personal Information in the Private Sector). It modernizes privacy rules and brings them closer to GDPR-level standards, with stronger rights for individuals and stricter obligations for companies.
+        </p>
+        <h3 class="law25-heading" style="color:var(--black);">Core Obligations for Companies under Law 25</h3>
+
+        <div class="accordion-wrap">
+
+          <details class="acc-item" open>
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/a4d23890-dfae-48ff-82b7-fae0f9e7f4bd" alt="" class="acc-icon">
+              <span class="acc-label">Appoint a Privacy Officer</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Designate a person in charge of personal information (by default, the CEO unless delegated).</li>
+                <li>Publish their title and contact information on the company website.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Implement Privacy Governance &amp; Policies</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Create and publish a privacy policy governing how personal information is collected, used, and disclosed.</li>
+                <li>Train employees and establish internal governance processes to ensure ongoing compliance.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Privacy by Default</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Ensure the highest level of privacy protection is applied automatically by default, without requiring any action from the individual.</li>
+                <li>Only collect and use the minimum amount of personal information necessary.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Obtain Valid and Explicit Consent</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Obtain clear, informed, and specific consent before collecting or using personal information for any purpose.</li>
+                <li>Consent must be easy to withdraw; individuals must be informed of their right to do so.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Limit Data Collection &amp; Use</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Collect only the minimum personal information necessary for the stated purpose.</li>
+                <li>Use personal information solely for the purposes disclosed at the time of collection.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Transparency Obligations</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Provide clear, accessible information about how personal data is collected, used, and protected.</li>
+                <li>Publish a privacy policy that is easy to find and understand on your website.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Data Protection Impact Assessments (DPIA / PIA)</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Conduct a privacy impact assessment (PIA) before implementing any new project or technology involving personal information.</li>
+                <li>Document findings and mitigation measures; publish a summary when transferring data outside Quebec.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Cross-Border Data Transfers</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Conduct a PIA before transferring personal information outside Quebec to ensure equivalent protection.</li>
+                <li>Use contractual safeguards and publish a summary of the PIA on your website.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Breach Management &amp; Incident Reporting</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Maintain an incident register and report serious privacy breaches to the Commission d'accès à l'information (CAI).</li>
+                <li>Notify affected individuals when a breach poses a serious risk of injury.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Individual Rights Enhancement</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Honour individuals' rights to access, correct, and delete their personal information upon request.</li>
+                <li>Support data portability — individuals can request their data in a structured, commonly used format.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Data Retention &amp; Destruction</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Define and follow clear retention schedules — keep personal information only as long as necessary.</li>
+                <li>Securely destroy or anonymize personal information once the purpose for which it was collected has been fulfilled.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary class="acc-summary">
+              <img src="https://www.figma.com/api/mcp/asset/4a6e3e38-664b-4ad3-b1ed-22aa6c19d45f" alt="" class="acc-icon-sm">
+              <span class="acc-label">Severe Penalties for Non-Compliance</span>
+              <div class="acc-arrow-wrap"><img src="https://www.figma.com/api/mcp/asset/a61b7d07-d5da-4dde-9289-487b03253513" alt="" class="acc-arrow"></div>
+            </summary>
+            <div class="acc-body">
+              <ul>
+                <li>Administrative penalties up to $10 million CAD or 2% of worldwide turnover for less serious violations.</li>
+                <li>Penal fines up to $25 million CAD or 4% of worldwide turnover for the most serious violations.</li>
+              </ul>
+            </div>
+          </details>
+
+        </div>
+
+        <!-- Stacked images (collage hidden, show these instead) -->
+        <div class="law25-mobile-imgs">
+          <img src="https://www.figma.com/api/mcp/asset/c1bfe4a8-ad3b-4113-874a-8b650fa51c12" alt="Law 25 Promo">
+          <img src="https://www.figma.com/api/mcp/asset/6540e0f3-551a-45e6-ad62-aa00d60b72b5" alt="Smart Questionnaire">
+          <img src="https://www.figma.com/api/mcp/asset/2e505a88-c6fd-4433-a5a9-03ab642eefa9" alt="Dashboard">
+        </div>
+      </div>
+
+      <!-- Desktop-only image collage -->
+      <div class="law25-collage">
+        <div class="law25-collage-inner">
+          <div class="collage-img" style="top:0;right:0;width:354px;">
+            <img src="https://www.figma.com/api/mcp/asset/6540e0f3-551a-45e6-ad62-aa00d60b72b5" alt="Smart Questionnaire">
+          </div>
+          <p class="collage-label" style="top:260px;right:0;width:331px;">Text area to enter information</p>
+
+          <img src="https://www.figma.com/api/mcp/asset/b64f7473-c107-4074-80a7-0896d7ef6ade" alt="" class="collage-arrow" style="top:358px;left:192px;width:89px;height:65px;">
+
+          <div style="position:absolute;top:391px;left:281px;background:#fff;border:1px solid var(--stroke);border-radius:6px;width:162px;height:57px;display:flex;align-items:center;justify-content:center;padding:8px;">
+            <img src="https://www.figma.com/api/mcp/asset/10ff4ad9-4bd0-4292-8e17-d0533efbe87c" alt="PrivAssistant" style="width:145px;height:20px;object-fit:contain;">
+          </div>
+
+          <img src="https://www.figma.com/api/mcp/asset/5f85b0e8-8c46-4747-9ef8-23488a929827" alt="" class="collage-arrow" style="top:223px;right:193px;width:89px;height:200px;">
+          <img src="https://www.figma.com/api/mcp/asset/7b1f55fd-d859-44c9-9cf0-be4f2c8b9ce2" alt="" class="collage-arrow" style="top:448px;right:60px;width:30px;height:159px;">
+
+          <div class="collage-img" style="top:143px;left:0;width:326px;">
+            <img src="https://www.figma.com/api/mcp/asset/c1bfe4a8-ad3b-4113-874a-8b650fa51c12" alt="Law 25 Promo">
+          </div>
+          <p class="collage-label" style="top:400px;left:8px;width:331px;">Text area to enter information</p>
+
+          <div class="collage-img" style="bottom:0;right:0;width:370px;">
+            <img src="https://www.figma.com/api/mcp/asset/2e505a88-c6fd-4433-a5a9-03ab642eefa9" alt="Dashboard">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       FEATURES
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-green">
+    <h2 class="features-title font-manrope">Features</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <img src="https://www.figma.com/api/mcp/asset/b9bd1aab-5513-4ede-b17b-b2799c5cad31" alt="" class="feature-card-icon">
+        <p class="feature-card-title">Mutual Partnership</p>
+        <p class="feature-card-body">We take pride in partnering with our clients to help them achieve their strategic business objectives.</p>
+      </div>
+
+      <div class="feature-card">
+        <img src="https://www.figma.com/api/mcp/asset/b1509a61-d7f4-4e9b-be55-fc93816bc452" alt="" class="feature-card-icon">
+        <p class="feature-card-title">Customer Centric Mindset</p>
+        <p class="feature-card-body">Our consultants have a customer centric mindset and a drive for value realization.</p>
+      </div>
+
+      <div class="feature-card">
+        <img src="https://www.figma.com/api/mcp/asset/94eef9e0-9052-4b9b-a79e-0fa11a6800c6" alt="" class="feature-card-icon">
+        <p class="feature-card-title">Excellence All the Way</p>
+        <p class="feature-card-body">We always aim for excellence in the way we deliver solutions and services that create business value for our clients.</p>
+      </div>
+
+    </div>
+    <button class="btn-white-green">Request a Demo</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       STATS
+  ══════════════════════════════════════════════════ -->
+  <section class="section section-white" style="padding-bottom:96px;">
+    <div class="stats-outer">
+      <div class="stats-inner">
+
+        <div class="stat-col">
+          <p class="stat-num text-gradient-green">345%</p>
+          <p class="stat-title">Return Over Investment</p>
+          <p class="stat-desc">PrivAssistance customers report a 526% ROI over three years.</p>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-col">
+          <p class="stat-num text-gradient-green">3 months</p>
+          <p class="stat-title">To Gain it Back</p>
+          <p class="stat-desc">PrivAssistance pays for itself in just three months.</p>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-col">
+          <p class="stat-num text-gradient-green">150%</p>
+          <p class="stat-title">Productivity</p>
+          <p class="stat-desc">PrivAssistance boosts compliance team productivity by 129%.</p>
+        </div>
+
+      </div>
+    </div>
+    <button class="btn-green">Request a Demo</button>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+  <footer class="footer footer-gradient">
+
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="https://www.figma.com/api/mcp/asset/21ca6b16-cb63-4ba0-a09f-b08e13a78871"
+             alt="PrivAssistant" class="footer-brand-logo">
+        <p class="footer-brand-desc">
+          Your data privacy assistant is action. Privassistant saves your valuable time helps you manage all you legal needs from one powerful dashboard.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-col">
+          <p class="footer-col-title">Useful Links</p>
+          <a href="#">Home</a>
+          <a href="#">About Us</a>
+          <a href="#">Services</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-title">Products</p>
+          <a href="#">Law 25</a>
+          <a href="#">PIPEDA</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-title">Contact Us</p>
+          <a href="#">Contact</a>
+          <a href="#">Request a Demo</a>
+          <div class="footer-socials">
+            <a href="#"><img src="https://www.figma.com/api/mcp/asset/0c33d4a9-9c2b-4ad8-ae83-f76a73512f4b" alt="Facebook" class="social-icon"></a>
+            <a href="#"><img src="https://www.figma.com/api/mcp/asset/317f8ea4-370f-471d-a724-b4b22dff9a19" alt="LinkedIn" class="social-icon"></a>
+            <a href="#" class="social-yt">
+              <img src="https://www.figma.com/api/mcp/asset/29137813-3cb3-4b02-90cb-21ad405014c6" alt="YouTube">
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">©2025 PrivAssistant All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+
+    <img src="https://www.figma.com/api/mcp/asset/a074c651-b4ab-43ad-82a7-20f3a9bd37fa"
+         alt="" class="footer-glow">
+  </footer>
+
+
+  <script>
+    const btn = document.getElementById('hamburger-btn');
+    const nav = document.getElementById('mobile-nav');
+    if (btn && nav) {
+      btn.addEventListener('click', () => nav.classList.toggle('open'));
+    }
+  </script>
+
+</body>
+</html>
